@@ -98,7 +98,7 @@
     },
     "builtin-fns": {
       "comment": "预声明内建函数（语言规范随版本冻结；20–24 含任务与 IO 面）",
-      "match": "\\b(err|print|readFile|writeFile|len|toStr|unref|weak|deref|byteAt|utf8Encode|listNew|listPush|listPop|listGet|listSet|listLen|assert|panic|taskCancel|taskCancelled|taskAwaitAny|nowMs)\\b",
+      "match": "\\b(err|print|readFile|writeFile|len|toStr|unref|weak|deref|byteAt|byteTryAt|utf8Encode|listNew|listPush|listPop|listTryPop|listGet|listTryGet|listSet|listLen|range|assert|panic|taskCancel|taskCancelled|taskAwaitAny|nowMs)\\b",
       "name": "support.function.builtin.taixu"
     },
     "predeclared": {
