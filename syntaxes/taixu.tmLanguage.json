@@ -88,9 +88,14 @@
       ]
     },
     "context-keywords": {
-      "comment": "async/await 为上下文关键字（保留字表冻结——此处仅词法着色面）",
-      "match": "\\b(async)\\b",
-      "name": "keyword.control.async.taixu"
+      "comment": "async/await 为上下文关键字（保留字表冻结——此处仅词法着色面）；detach（D3 v0.53）只在语句开头、后随标识符时是关键字",
+      "patterns": [
+        { "match": "\\b(async)\\b", "name": "keyword.control.async.taixu" },
+        {
+          "match": "^\\s*(detach)(?=\\s+[A-Za-z_])",
+          "captures": { "1": { "name": "keyword.control.detach.taixu" } }
+        }
+      ]
     },
     "builtin-types": {
       "match": "\\b(int|float|bool|string|void|Error)\\b",
