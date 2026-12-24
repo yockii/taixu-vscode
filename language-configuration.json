@@ -19,6 +19,6 @@
     ["{", "}"], ["[", "]"], ["(", ")"], ["\"", "\""], ["`", "`"]
   ],
   "folding": {
-    "markers": { "start": "^\s*//\s*#?region", "end": "^\s*//\s*#?endregion" }
+    "markers": { "start": "^\\s*//\\s*#?region", "end": "^\\s*//\\s*#?endregion" }
   }
 }
