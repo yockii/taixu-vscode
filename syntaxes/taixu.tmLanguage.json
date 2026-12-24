@@ -6,6 +6,7 @@
     { "include": "#comments" },
     { "include": "#template-string" },
     { "include": "#string" },
+    { "include": "#char" },
     { "include": "#numbers" },
     { "include": "#extern-decl" },
     { "include": "#function-decl" },
@@ -33,12 +34,18 @@
         { "name": "constant.character.escape.taixu", "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|[ntr\\\\\"0])" }
       ]
     },
+    "char": {
+      "comment": "字符字面量：单引号包一个字符，值为码点",
+      "name": "string.quoted.single.taixu",
+      "match": "'(?:(\\\\[ntr\\\\'0])|[^'\\\\])'",
+      "captures": { "1": { "name": "constant.character.escape.taixu" } }
+    },
     "template-string": {
       "name": "string.template.taixu",
       "begin": "`",
       "end": "`",
       "patterns": [
-        { "name": "constant.character.escape.taixu", "match": "\\\\[`\\\\$]" },
+        { "name": "constant.character.escape.taixu", "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|[ntr\\\\\"0`$])" },
         {
           "name": "meta.template.expression.taixu",
           "begin": "\\$\\{",
@@ -57,17 +64,36 @@
       ]
     },
     "extern-decl": {
-      "comment": "declare function 名(...): ...; —— extern 声明行整体高亮",
-      "match": "^\\s*(declare)\\s+(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
-      "captures": {
-        "1": { "name": "keyword.other.taixu" },
-        "2": { "name": "keyword.other.taixu" },
-        "3": { "name": "entity.name.function.taixu" }
-      }
+      "comment": "外部声明：declare function、declare type、declare struct，以及 from syscall 子句",
+      "patterns": [
+        {
+          "match": "^\\s*(declare)\\s+(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.other.taixu" },
+            "2": { "name": "keyword.other.taixu" },
+            "3": { "name": "entity.name.function.taixu" }
+          }
+        },
+        {
+          "match": "^\\s*(declare)\\s+(type|struct)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.other.taixu" },
+            "2": { "name": "keyword.other.taixu" },
+            "3": { "name": "entity.name.type.taixu" }
+          }
+        },
+        {
+          "match": "\\b(from)\\s+(syscall)\\b",
+          "captures": {
+            "1": { "name": "keyword.other.taixu" },
+            "2": { "name": "keyword.other.taixu" }
+          }
+        }
+      ]
     },
     "function-decl": {
-      "comment": "function 名( —— 声明位（async 前缀另着色）",
-      "match": "(\\basync\\s+)?\\b(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "comment": "function 名( 与生成器 function* 名( —— 声明位（async 前缀另着色）",
+      "match": "(\\basync\\s+)?\\b(function\\s*\\*|function)\\s*\\b([A-Za-z_][A-Za-z0-9_]*)",
       "captures": {
         "1": { "name": "keyword.control.async.taixu" },
         "2": { "name": "keyword.other.taixu" },
@@ -78,36 +104,41 @@
       "patterns": [
         {
           "name": "keyword.control.taixu",
-          "match": "\\b(if|else|while|for|in|break|continue|return|switch|case|await|catch|as)\\b"
+          "match": "\\b(if|else|while|for|in|break|continue|return|switch|case|await|catch|as|defer)\\b"
         },
         {
           "name": "keyword.other.taixu",
-          "match": "\\b(export|function|struct|enum|let|const|test|import|from|new|declare)\\b"
+          "match": "\\b(export|function|struct|enum|interface|let|const|test|import|from|new|declare)\\b"
         },
         { "name": "keyword.operator.expression.taixu", "match": "\\?|=>|\\|" }
       ]
     },
     "context-keywords": {
-      "comment": "async/await 为上下文关键字（保留字表冻结——此处仅词法着色面）；detach（D3 v0.53）只在语句开头、后随标识符时是关键字",
+      "comment": "async/await 为上下文关键字（保留字表冻结——此处仅词法着色面）；detach 与 yield 只在语句开头是关键字；extends 只在后随类型名时是关键字",
       "patterns": [
         { "match": "\\b(async)\\b", "name": "keyword.control.async.taixu" },
         {
-          "match": "^\\s*(detach)(?=\\s+[A-Za-z_])",
+          "match": "(?:^|(?<=[{;}]))\\s*(detach)(?=\\s+[A-Za-z_])",
           "captures": { "1": { "name": "keyword.control.detach.taixu" } }
-        }
+        },
+        {
+          "match": "(?:^|(?<=[{;}]))\\s*(yield)\\b(?!\\s*(?:[=:;,.)*/%+&|^?]|-=|$))",
+          "captures": { "1": { "name": "keyword.control.yield.taixu" } }
+        },
+        { "match": "\\bextends\\b(?=\\s+[A-Za-z_])", "name": "keyword.other.taixu" }
       ]
     },
     "builtin-types": {
-      "match": "\\b(int|float|bool|string|void|Error)\\b",
+      "match": "\\b(int|float|bool|string|void|Error|Bytes|i8|i16|i32|i64|u8|u16|u32|u64|isize|usize|f32|f64|wstr|FfiMem)\\b",
       "name": "support.type.taixu"
     },
     "builtin-fns": {
-      "comment": "预声明内建函数（语言规范随版本冻结；20–24 含任务与 IO 面）",
-      "match": "\\b(err|print|readFile|writeFile|len|toStr|unref|weak|deref|byteAt|byteTryAt|utf8Encode|listNew|listPush|listPop|listTryPop|listGet|listTryGet|listSet|listLen|range|assert|panic|taskCancel|taskCancelled|taskAwaitAny|nowMs)\\b",
+      "comment": "预声明标识符里的函数：内建函数（含仅 --toolchain 构建可用的）与随编译器自带的 Map／Set 函数",
+      "match": "\\b(err|print|readFile|len|toStr|unref|weak|deref|byteAt|utf8Encode|listNew|listPush|listPop|listGet|listSet|listLen|assert|panic|taskCancel|taskCancelled|taskAwaitAny|writeFile|nowMs|sleepMs|listRemoveAt|listInsert|strSplit|listTryGet|listTryPop|byteTryAt|range|strSlice|strFind|strCompare|ffiMem|ffiMemOf|ffiMemRead|ffiMemReadInto|ffiMemWrite|ffiMemGet|ffiMemSet|ffiMemUtf16|ffiMemUtf8|ffiMemEnd|imul|eprint|listDir|entryKind|writeFileBytes|makeDir|writeExecutable|bytesNew|bytesLen|bytesGet|bytesSet|bytesPush|bytesAppend|bytesSlice|bytesEqual|bytesFromStr|bytesToStr|readFileBytes|embedBytes|errAs|errWrap|hostTarget|hostArch|getEnv|setEnv|runProcess|tempDir|removeFile|selfExePath|monoNs|genNext|wrapTo|handleBits|handleFromBits|ffiLastError|floatToBits|floatFromBits|threadSpawn|threadJoin|sharedNew|sharedGet|atomicNew|atomicLoad|atomicStore|atomicAdd|atomicCas|wrapAdd|wrapSub|wrapMul|bytesAsList|listAsBytes|bytesCopy|bytesFill|bytesGetLE|bytesGetBE|bytesSetLE|bytesSetBE|stdinRead|stdoutWrite|procSpawn|procSpawnLimited|procWrite|procRead|ioWait|procKill|procWait|procClose|currentDir|fileSize|readLocalFileBytes|localEntryKind|localFileSize|localListDir|procTryWrite|procCloseStream|procPid|mapNew|mapSet|mapGet|mapHas|mapRemove|mapLen|mapKeys|mapValues|mapClear|mapAt|setNew|setAdd|setHas|setRemove|setLen|setToList|setClear|intHash|stringHash|boolHash|bytesHash|i8Hash|i16Hash|i32Hash|u8Hash|u16Hash|u32Hash|u64Hash|isizeHash|usizeHash)\\b",
       "name": "support.function.builtin.taixu"
     },
     "predeclared": {
-      "match": "\\b(Ref|Weak|List|Future|None)\\b",
+      "match": "\\b(Ref|Weak|List|Future|Gen|Map|Set|Hashable|Thread|Shared|Atomic|SysHandle)\\b",
       "name": "support.class.taixu"
     },
     "constants": {

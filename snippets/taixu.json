@@ -12,7 +12,7 @@
   "asyncfn": {
     "prefix": "asyncfn",
     "body": ["async function ${1:name}(${2:a: int}): int {", "\t$0", "\treturn 0;", "}"],
-    "description": "async 函数（着色面：调用得 Future<T>）"
+    "description": "async 函数（调用得 Future<T>）"
   },
   "errunion": {
     "prefix": "ferr",
@@ -34,10 +34,30 @@
     "body": ["test \"${1:name}\" {", "\tassert(${2:cond}, \"${3:message}\");", "}"],
     "description": "test 块"
   },
+  "forin": {
+    "prefix": "forin",
+    "body": ["for (${1:x} in ${2:xs}) {", "\t$0", "}"],
+    "description": "for-in（List、数组、切片、string、Map、Set、range(n)、生成器）"
+  },
+  "switch": {
+    "prefix": "switch",
+    "body": ["const ${1:r} = switch (${2:value}) {", "\tcase ${3:Variant}(${4:v}) => ${5:v},", "\telse => ${6:0},", "};"],
+    "description": "switch 表达式（按 enum 变体分支）"
+  },
+  "interface": {
+    "prefix": "iface",
+    "body": ["interface ${1:Name} {", "\t${2:method}(${3:a: int}): ${4:int};", "}"],
+    "description": "interface 声明（只有方法签名）"
+  },
+  "errenum": {
+    "prefix": "enuerr",
+    "body": ["enum ${1:Name} extends Error {", "\t${2:Variant}(${3:code: int}) = `${4:message}`,", "}"],
+    "description": "错误 enum（每个变体带消息）"
+  },
   "listops": {
     "prefix": "list",
     "body": ["const ${1:xs}: List<int> = listNew();", "listPush(${1:xs}, ${2:item});"],
-    "description": "List 六内建起步"
+    "description": "List：新建并追加"
   },
   "spawnawait": {
     "prefix": "spawn",
